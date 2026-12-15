@@ -1,6 +1,6 @@
 import { DocDatesTracker } from './components/docdates-tracker'
 import { ThemeToggle } from './components/theme-toggle'
-import { AUTHOR_URL, GUIDE_URL, REPOSITORY_URL } from './lib/site'
+import { AUTHOR_URL, GUIDE_URL, REPOSITORY_URL, SAY42_URL } from './lib/site'
 import { useTheme } from './theme'
 
 export default function App() {
@@ -38,6 +38,13 @@ export default function App() {
           <a href={GUIDE_URL} className="text-foreground underline underline-offset-2">
             How it works
           </a>
+        </p>
+        <p className="mt-2">
+          Also by Alexander:{' '}
+          <a href={SAY42_URL} className="text-foreground underline underline-offset-2">
+            Say42
+          </a>
+          , post on social media every day, even when your week gets busy.
         </p>
         <p className="mt-2 text-xs">
           DocDates is not affiliated with the UAE government. It provides reminder tools only.

@@ -27,10 +27,6 @@ Entries are saved in your browser's `localStorage` under this site's origin, so 
 
 The app uses cookie-free Umami analytics on its production host for page visits. Nothing you enter is part of those events.
 
-### Moving from alexkadyrov.com
-
-DocDates used to live at `alexkadyrov.com/apps/docdates`. Browser storage belongs to one origin, so a hand-off page there reads your saved entries and opens the new address with them in a `#items=` link. The new page imports them, saves them to its own storage and clears the link.
-
 ## Assumptions
 
 The reminder days are presets, not official renewal windows: check the issuing authority for the real rules and fees. DocDates is independent and is not affiliated with the UAE government or any issuing authority. It provides reminder tools only.
@@ -48,6 +44,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for project scripts, checks and deploymen
 
 ## About the author
 
-I'm [Alexander Kadyrov](https://www.linkedin.com/in/alexanderkadyrov/), a software engineer based in Dubai. I build AI solutions and MVPs, and work with founders as a fractional CTO. DocDates is an example of the kind of focused tool I like to ship: one job, no sign-up, nothing stored on a server.
+I'm [Alexander Kadyrov](https://alexkadyrov.com/), a founding engineer based in Dubai with 20+ years of shipping software. I take a product from the first user conversation to production, without a manager. DocDates is an example of the kind of focused tool I like to ship: one job, no sign-up, nothing stored on a server.
 
-If you need something similar for your business, [book a call](https://cal.com/alexkadyrov/startups) or message me on LinkedIn.
+**I'm open to founding engineer roles.** I'm looking for an early startup with a problem worth solving, where I own a part of the product end to end. If that's you, [email me](mailto:hi@alexkadyrov.com?subject=Founding%20engineer%20role) or message me on [LinkedIn](https://www.linkedin.com/in/alexanderkadyrov/). In the meantime I take on short projects: [book a call](https://cal.com/alexkadyrov/startups).
+
+I'm also building [Say42](https://say42.com/?utm_source=docdates&utm_medium=readme), which helps you post on social media every day, even when your week gets busy.

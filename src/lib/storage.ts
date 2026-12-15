@@ -1,6 +1,6 @@
 import type { ReminderItem } from './types'
 
-// Same key the tool used on alexkadyrov.com
+// Don't rename: existing visitors' saved entries live under this key
 const STORAGE_KEY = 'docdates-items'
 
 export function loadItems(): ReminderItem[] {
