@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Free tool to track expiry dates for UAE residence visa, Emirates ID, passport, Ejari, driving license, and more. Choose reminder windows and export a .ics file to Google Calendar, Apple Calendar, or Outlook. No account. No upload. Everything stays on your device." />
+    <meta name="author" content="Alexander Kadyrov" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Alex Kadyrov" />
+    <meta property="og:title" content="UAE Document Expiry Tracker — Visa, Emirates ID & Passport | DocDates" />
+    <meta property="og:description" content="Free tool to track expiry dates for UAE residence visa, Emirates ID, passport, Ejari, driving license, and more. Export a .ics file to your calendar. No account, no upload." />
+    <meta property="og:url" content="https://gruz0.github.io/docdates/" />
+    <meta property="og:image" content="https://gruz0.github.io/docdates/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="DocDates showing document types and reminders for UAE visa, Emirates ID and passport" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@alexkadyrovcom" />
+    <meta name="twitter:title" content="UAE Document Expiry Tracker — Visa, Emirates ID & Passport | DocDates" />
+    <meta name="twitter:description" content="Free tool to track expiry dates for UAE residence visa, Emirates ID, passport, Ejari, driving license, and more. Export a .ics file to your calendar. No account, no upload." />
+    <meta name="twitter:image" content="https://gruz0.github.io/docdates/og-image.png" />
+    <meta name="twitter:image:alt" content="DocDates showing document types and reminders for UAE visa, Emirates ID and passport" />
+    <link rel="canonical" href="https://gruz0.github.io/docdates/" />
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <script>
+      // Apply the saved theme before first paint; keep the key in sync with src/theme.ts
+      try {
+        const theme = localStorage.getItem('docdates:theme')
+        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+      } catch {}
+    </script>
+    <title>UAE Document Expiry Tracker — Visa, Emirates ID &amp; Passport | DocDates</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
