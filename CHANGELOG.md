@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/gruz0/docdates/compare/v1.0.0...v1.1.0) (2026-12-15)
+
+
+### Features
+
+* add Say42 to the footer and make docs standalone ([#2](https://github.com/gruz0/docdates/issues/2)) ([c3eb560](https://github.com/gruz0/docdates/commit/c3eb560c22953136e0ab8f87a2bbd9c184f55983))
+
 ## 1.0.0 (2026-12-15)
 
 
