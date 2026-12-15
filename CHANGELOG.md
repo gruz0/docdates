@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/gruz0/docdates/compare/v1.1.0...v1.2.0) (2026-12-15)
+
+
+### Features
+
+* add a favicon that shows what the app does ([#4](https://github.com/gruz0/docdates/issues/4)) ([25c889c](https://github.com/gruz0/docdates/commit/25c889c447d871c53214e236f5b827d0c7626d57))
+
 ## [1.1.0](https://github.com/gruz0/docdates/compare/v1.0.0...v1.1.0) (2026-12-15)
 
 
