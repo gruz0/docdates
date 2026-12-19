@@ -27,24 +27,24 @@ export const documentCards: DocumentCardConfig[] = [
     label: 'Passport',
     icon: FileText,
     color: 'bg-blue-500',
-    helperText: 'Renew ahead of travel, valid for 5-10 years',
-    notesPlaceholder: 'e.g., Renew ahead of travel, valid for 5-10 years...',
+    helperText: 'Renew ahead of travel, valid for 5–10 years',
+    notesPlaceholder: 'e.g., Renew ahead of travel, valid for 5–10 years…',
   },
   {
     type: 'residence_visa',
     label: 'UAE Residence Visa',
     icon: IdCard,
     color: 'bg-purple-500',
-    helperText: 'Check biometrics slot, valid for 1-3 years',
-    notesPlaceholder: 'e.g., Check biometrics slot, valid for 1-3 years...',
+    helperText: 'Check biometrics slot, valid for 1–3 years',
+    notesPlaceholder: 'e.g., Check biometrics slot, valid for 1–3 years…',
   },
   {
     type: 'emirates_id',
     label: 'Emirates ID',
     icon: CreditCard,
     color: 'bg-green-500',
-    helperText: 'Valid for 1-5 years, required for most services',
-    notesPlaceholder: 'e.g., Valid for 5 years, required for most services...',
+    helperText: 'Valid for 1–5 years, required for most services',
+    notesPlaceholder: 'e.g., Valid for 5 years, required for most services…',
   },
   {
     type: 'driving_license',
@@ -52,7 +52,7 @@ export const documentCards: DocumentCardConfig[] = [
     icon: Car,
     color: 'bg-cyan-500',
     helperText: 'Valid for 5 years, renew online via RTA',
-    notesPlaceholder: 'e.g., Valid for 5 years, renew online via RTA...',
+    notesPlaceholder: 'e.g., Valid for 5 years, renew online via RTA…',
   },
   {
     type: 'ejari',
@@ -60,7 +60,7 @@ export const documentCards: DocumentCardConfig[] = [
     icon: Home,
     color: 'bg-pink-500',
     helperText: 'Annual renewal, attach family members',
-    notesPlaceholder: 'e.g., Annual renewal, attach family members...',
+    notesPlaceholder: 'e.g., Annual renewal, attach family members…',
   },
   {
     type: 'vehicle_registration',
@@ -68,7 +68,7 @@ export const documentCards: DocumentCardConfig[] = [
     icon: CalendarDays,
     color: 'bg-indigo-500',
     helperText: 'Annual renewal, different date than insurance',
-    notesPlaceholder: 'e.g., Annual renewal, different date than insurance...',
+    notesPlaceholder: 'e.g., Annual renewal, different date than insurance…',
   },
   {
     type: 'vehicle_insurance',
@@ -76,7 +76,7 @@ export const documentCards: DocumentCardConfig[] = [
     icon: Car,
     color: 'bg-emerald-500',
     helperText: 'Annual renewal, required for registration',
-    notesPlaceholder: 'e.g., Annual renewal, required for registration...',
+    notesPlaceholder: 'e.g., Annual renewal, required for registration…',
   },
   {
     type: 'medical_insurance',
@@ -84,7 +84,7 @@ export const documentCards: DocumentCardConfig[] = [
     icon: Heart,
     color: 'bg-red-500',
     helperText: 'Annual renewal, check coverage details',
-    notesPlaceholder: 'e.g., Annual renewal, check coverage details...',
+    notesPlaceholder: 'e.g., Annual renewal, check coverage details…',
   },
   {
     type: 'credit_card',
@@ -92,7 +92,7 @@ export const documentCards: DocumentCardConfig[] = [
     icon: Wallet,
     color: 'bg-yellow-500',
     helperText: 'Enter MM/YY, auto-set to last day of month',
-    notesPlaceholder: 'e.g., Bank name, card type, renewal process...',
+    notesPlaceholder: 'e.g., Bank name, card type, renewal process…',
   },
   {
     type: 'trade_license',
@@ -100,7 +100,7 @@ export const documentCards: DocumentCardConfig[] = [
     icon: Briefcase,
     color: 'bg-orange-500',
     helperText: 'Annual renewal for founders/freelancers',
-    notesPlaceholder: 'e.g., Annual renewal for founders/freelancers...',
+    notesPlaceholder: 'e.g., Annual renewal for founders/freelancers…',
   },
   {
     type: 'other_visa',
@@ -108,7 +108,7 @@ export const documentCards: DocumentCardConfig[] = [
     icon: FileText,
     color: 'bg-slate-500',
     helperText: 'Schengen, US, UK, etc. visas and permits',
-    notesPlaceholder: 'e.g., Schengen, US, UK - renewal requirements...',
+    notesPlaceholder: 'e.g., Schengen, US, UK – renewal requirements…',
   },
   {
     type: 'custom_document',
@@ -116,7 +116,7 @@ export const documentCards: DocumentCardConfig[] = [
     icon: FileText,
     color: 'bg-gray-500',
     helperText: 'Parking permits, IDP, school IDs, etc.',
-    notesPlaceholder: 'e.g., Parking permit, IDP, school ID - renewal info...',
+    notesPlaceholder: 'e.g., Parking permit, IDP, school ID – renewal info…',
   },
 ]
 

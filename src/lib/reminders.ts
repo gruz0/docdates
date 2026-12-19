@@ -34,6 +34,21 @@ function toLocalISODate(date: Date) {
   return `${date.getFullYear()}-${month}-${day}`
 }
 
+// Cards print MM/YY and stay valid until the last day of that month. Returns null until the text is complete.
+export function parseCardExpiry(text: string) {
+  const match = /^(?:(0?[1-9]|1[0-2])\/|(0[1-9]|1[0-2]))(20\d{2}|\d{2})$/.exec(text.replace(/\s/g, ''))
+  if (!match) return null
+  const [, beforeSlash, withoutSlash, year] = match
+  // Day 0 of the next month is the last day of this one
+  return toLocalISODate(new Date(2000 + (Number(year) % 100), Number(beforeSlash ?? withoutSlash), 0))
+}
+
+// The MM/YY a saved date is shown as, or an empty string for anything that is not a date
+export function toCardExpiry(date: string) {
+  const match = /^\d{2}(\d{2})-(\d{2})-\d{2}$/.exec(date)
+  return match ? `${match[2]}/${match[1]}` : ''
+}
+
 // The days before expiry on which an item alerts, from its profile or its own custom list
 export function getReminderDays(item: Pick<ReminderItem, 'reminderProfile' | 'customDays'>): readonly number[] {
   return item.reminderProfile === 'custom' && item.customDays
@@ -46,6 +61,16 @@ export function getDaysUntil(expiryDate: string, now = new Date()) {
   today.setHours(0, 0, 0, 0)
   const expiry = new Date(`${expiryDate}T00:00:00`)
   return Math.ceil((expiry.getTime() - today.getTime()) / DAY_MS)
+}
+
+export function formatDaysLeft(days: number) {
+  if (days === 0) return 'Expires today'
+  return days === 1 ? '1 day left' : `${days} days left`
+}
+
+export function formatReminderDay(daysBefore: number) {
+  if (daysBefore === 0) return 'On the day'
+  return daysBefore === 1 ? '1 day before' : `${daysBefore} days before`
 }
 
 // The first reminder that is today or later, or null when every reminder has passed

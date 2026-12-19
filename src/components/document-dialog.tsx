@@ -1,7 +1,7 @@
 import { AlertCircle, ChevronDown, ChevronUp } from 'lucide-react'
-import { useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import { getDocumentConfig } from '../lib/documents'
-import { ALL_REMINDER_DAYS, ReminderProfiles } from '../lib/reminders'
+import { ALL_REMINDER_DAYS, formatReminderDay, parseCardExpiry, ReminderProfiles, toCardExpiry } from '../lib/reminders'
 import type { DocumentType, ReminderItem, ReminderProfile } from '../lib/types'
 import { Button } from './ui/button'
 import { Checkbox } from './ui/checkbox'
@@ -14,6 +14,7 @@ import { Textarea } from './ui/textarea'
 interface DocumentDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
+  onCloseAutoFocus: (event: Event) => void
   selectedDocType: DocumentType
   editingItem: ReminderItem | null
   expiryDate: string
@@ -37,6 +38,7 @@ const isPastDate = (dateStr: string) => {
 export function DocumentDialog({
   isOpen,
   onOpenChange,
+  onCloseAutoFocus,
   selectedDocType,
   editingItem,
   expiryDate,
@@ -50,17 +52,31 @@ export function DocumentDialog({
   onSave,
   customDays = [],
 }: DocumentDialogProps) {
-  const [expandedSections, setExpandedSections] = useState({ label: false, notes: false })
-  const [selectedCustomDays, setSelectedCustomDays] = useState<number[]>(customDays)
+  // An entry that already has a label or notes opens with them showing
+  const [expandedSections, setExpandedSections] = useState({ label: !!label, notes: !!notes })
+  const [submitted, setSubmitted] = useState(false)
+  const isCard = selectedDocType === 'credit_card'
+  // The text as typed; `expiryDate` stays empty until it reads as a month and year
+  const [cardExpiry, setCardExpiry] = useState(() => toCardExpiry(expiryDate))
+  const dateRef = useRef<HTMLInputElement>(null)
+  const firstDayRef = useRef<HTMLButtonElement>(null)
+
+  const isDateMissing = !expiryDate
+  const isDaysMissing = reminderProfile === 'custom' && customDays.length === 0
+  const showDateError = submitted && isDateMissing
+  const showPastWarning = !!expiryDate && isPastDate(expiryDate)
 
   const handleCustomDaysChange = (day: number, checked: boolean) => {
-    const newDays = checked
-      ? [...selectedCustomDays, day].sort((a, b) => b - a)
-      : selectedCustomDays.filter((d) => d !== day)
-    setSelectedCustomDays(newDays)
-    if (reminderProfile === 'custom') {
-      onReminderProfileChange('custom', newDays)
-    }
+    const newDays = checked ? [...customDays, day].sort((a, b) => b - a) : customDays.filter((d) => d !== day)
+    onReminderProfileChange('custom', newDays)
+  }
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    setSubmitted(true)
+    if (isDateMissing) dateRef.current?.focus()
+    else if (isDaysMissing) firstDayRef.current?.focus()
+    else onSave()
   }
 
   const toggleSection = (section: 'label' | 'notes') => {
@@ -71,8 +87,11 @@ export function DocumentDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full max-w-[500px] sm:mx-0">
-        <DialogHeader className="space-y-2 border-b pb-2">
+      <DialogContent
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-[500px] flex-col overflow-y-auto overscroll-contain sm:mx-0"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
+        <DialogHeader className="shrink-0 space-y-2 border-b pb-2">
           <DialogTitle>
             {editingItem ? 'Edit' : 'Add'}
             {` ${documentConfig.label}`}
@@ -80,150 +99,201 @@ export function DocumentDialog({
           <DialogDescription>{documentConfig.helperText}</DialogDescription>
         </DialogHeader>
 
-        <div className="max-h-[55vh] space-y-6 overflow-y-auto px-2 py-4">
-          <div className="space-y-2">
-            <Label htmlFor="expiry-date" className="text-sm md:text-base">
-              {documentConfig.label} expiry date <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="expiry-date"
-              type="date"
-              value={expiryDate}
-              onChange={(e) => onExpiryDateChange(e.target.value)}
-              className="w-auto text-sm md:text-base"
-              autoComplete="off"
-            />
-            {expiryDate && isPastDate(expiryDate) && (
-              <p className="flex items-center gap-1 text-sm text-orange-600 dark:text-orange-400">
-                <AlertCircle className="h-4 w-4" />
-                This date is in the past
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-3">
-            <Label className="text-sm md:text-base">
-              When should we remind you? <span className="text-destructive">*</span>
-            </Label>
-            <RadioGroup
-              value={reminderProfile}
-              onValueChange={(value) => onReminderProfileChange(value as ReminderProfile)}
-            >
-              {Object.entries(ReminderProfiles).map(([key, profile]) => (
-                <Label
-                  htmlFor={key}
-                  key={key}
-                  className="hover:bg-accent flex cursor-pointer items-start space-y-0 space-x-1 rounded-lg border p-3"
+        <form noValidate onSubmit={handleSubmit} className="flex min-h-0 flex-col gap-4">
+          <div className="min-h-32 space-y-6 overflow-y-auto overscroll-contain px-2 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="expiry-date" className="text-sm md:text-base">
+                {documentConfig.label} expiry date{' '}
+                <span aria-hidden="true" className="text-destructive">
+                  *
+                </span>
+              </Label>
+              <Input
+                ref={dateRef}
+                id="expiry-date"
+                {...(isCard
+                  ? {
+                      type: 'text',
+                      inputMode: 'numeric',
+                      autoComplete: 'cc-exp',
+                      placeholder: 'MM/YY',
+                      maxLength: 9,
+                      className: 'w-32',
+                      value: cardExpiry,
+                      onChange: (e) => {
+                        setCardExpiry(e.target.value)
+                        onExpiryDateChange(parseCardExpiry(e.target.value) ?? '')
+                      },
+                    }
+                  : {
+                      type: 'date',
+                      autoComplete: 'off',
+                      className: 'w-auto',
+                      value: expiryDate,
+                      onChange: (e) => onExpiryDateChange(e.target.value),
+                    })}
+                required
+                aria-invalid={showDateError}
+                aria-describedby={
+                  showDateError ? 'expiry-date-error' : showPastWarning ? 'expiry-date-warning' : undefined
+                }
+              />
+              {showDateError && (
+                <p id="expiry-date-error" className="text-destructive flex items-center gap-1 text-sm">
+                  <AlertCircle className="h-4 w-4" />
+                  {isCard ? 'Enter the expiry as MM/YY, such as 09/27' : 'Enter the expiry date'}
+                </p>
+              )}
+              {showPastWarning && (
+                <p
+                  id="expiry-date-warning"
+                  className="flex items-center gap-1 text-sm text-orange-700 dark:text-orange-400"
                 >
-                  <RadioGroupItem value={key} id={key} className="mt-1" />
-                  <div className="flex-1">
-                    <div className="mb-1 text-sm font-semibold md:text-base">{profile.label}</div>
-                    <p className="text-muted-foreground text-xs md:text-sm">
-                      {key === 'custom' ? 'Select your preferred reminder days below' : profile.description}
-                    </p>
-                  </div>
-                </Label>
-              ))}
-            </RadioGroup>
+                  <AlertCircle className="h-4 w-4" />
+                  This date is in the past
+                </p>
+              )}
+            </div>
 
-            {reminderProfile === 'custom' && (
-              <div className="space-y-3 rounded-lg border p-4">
-                <Label className="text-sm font-medium md:text-base">Choose reminder days</Label>
-                <div className="grid grid-cols-2 gap-4">
-                  {ALL_REMINDER_DAYS.map((day) => (
-                    <div key={day} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`day-${day}`}
-                        checked={selectedCustomDays.includes(day)}
-                        onCheckedChange={(checked) => handleCustomDaysChange(day, checked === true)}
-                      />
-                      <Label htmlFor={`day-${day}`} className="text-xs font-medium md:text-sm">
-                        {day === 0 ? 'On the day' : `${day} days before`}
-                      </Label>
+            <div className="space-y-3">
+              <p id="reminder-heading" className="text-sm leading-none font-medium md:text-base">
+                When should we remind you?{' '}
+                <span aria-hidden="true" className="text-destructive">
+                  *
+                </span>
+              </p>
+              <RadioGroup
+                aria-labelledby="reminder-heading"
+                value={reminderProfile}
+                onValueChange={(value) => onReminderProfileChange(value as ReminderProfile)}
+              >
+                {Object.entries(ReminderProfiles).map(([key, profile]) => (
+                  <Label
+                    htmlFor={key}
+                    key={key}
+                    className="hover:bg-accent flex cursor-pointer items-start space-y-0 space-x-1 rounded-lg border p-3"
+                  >
+                    <RadioGroupItem value={key} id={key} className="mt-1" />
+                    <div className="flex-1">
+                      <div className="mb-1 text-sm font-semibold md:text-base">{profile.label}</div>
+                      <p className="text-muted-foreground text-xs md:text-sm">
+                        {key === 'custom' ? 'Select your preferred reminder days below' : profile.description}
+                      </p>
                     </div>
-                  ))}
-                </div>
-                {selectedCustomDays.length === 0 && (
-                  <p className="text-sm text-orange-600 dark:text-orange-400">
-                    Please select at least one reminder day
-                  </p>
-                )}
-              </div>
-            )}
+                  </Label>
+                ))}
+              </RadioGroup>
 
-            <p className="text-muted-foreground flex items-center gap-1 text-sm">We’ll add these as calendar alerts.</p>
-          </div>
+              {reminderProfile === 'custom' && (
+                <fieldset
+                  className="space-y-3 rounded-lg border p-4"
+                  aria-describedby={isDaysMissing ? 'custom-days-error' : undefined}
+                >
+                  <legend className="float-left w-full text-sm leading-none font-medium md:text-base">
+                    Choose reminder days
+                  </legend>
+                  {isDaysMissing && (
+                    <p id="custom-days-error" className="clear-left text-sm text-orange-700 dark:text-orange-400">
+                      Select at least one reminder day
+                    </p>
+                  )}
+                  <div className="clear-left grid grid-cols-2 gap-4">
+                    {ALL_REMINDER_DAYS.map((day) => (
+                      <div key={day} className="flex items-center space-x-2">
+                        <Checkbox
+                          ref={day === ALL_REMINDER_DAYS[0] ? firstDayRef : undefined}
+                          id={`day-${day}`}
+                          checked={customDays.includes(day)}
+                          aria-invalid={submitted && isDaysMissing}
+                          onCheckedChange={(checked) => handleCustomDaysChange(day, checked === true)}
+                        />
+                        <Label htmlFor={`day-${day}`} className="text-xs leading-normal font-medium md:text-sm">
+                          {formatReminderDay(day)}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
 
-          <div className="space-y-2">
-            <button
-              type="button"
-              className="text-muted-foreground hover:text-foreground flex cursor-pointer items-center gap-2 text-sm font-medium md:text-base"
-              onClick={() => toggleSection('label')}
-            >
-              {expandedSections.label ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              Short label
-            </button>
-            {expandedSections.label && (
-              <>
+              <p className="text-muted-foreground text-sm">We’ll add these as calendar alerts.</p>
+            </div>
+
+            <div className="space-y-2">
+              <button
+                type="button"
+                className="text-muted-foreground hover:text-foreground flex cursor-pointer items-center gap-2 text-sm font-medium md:text-base"
+                id="label-toggle"
+                aria-expanded={expandedSections.label}
+                aria-controls="label-section"
+                onClick={() => toggleSection('label')}
+              >
+                {expandedSections.label ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                Short label
+              </button>
+              <div id="label-section" hidden={!expandedSections.label} className="space-y-2">
                 <Input
                   id="label"
+                  aria-labelledby="label-toggle"
+                  aria-describedby="label-hint"
                   placeholder="e.g., Dad, Toyota, Home, Office"
                   value={label}
                   onChange={(e) => onLabelChange(e.target.value)}
                   maxLength={50}
-                  className="text-sm md:text-base"
                 />
-                <div className="text-muted-foreground flex justify-between text-xs">
-                  <p className="md:text-sm">Shows in your calendar.</p>
-                  <p>{label.length}/50</p>
+                <div className="text-muted-foreground flex justify-between gap-2 text-xs">
+                  <p id="label-hint" className="md:text-sm">
+                    Shows in your calendar.
+                  </p>
+                  <p className="tabular-nums">{label.length}/50</p>
                 </div>
-              </>
-            )}
-          </div>
+              </div>
+            </div>
 
-          <div className="space-y-2">
-            <button
-              type="button"
-              className="text-muted-foreground hover:text-foreground flex cursor-pointer items-center gap-2 text-sm font-medium md:text-base"
-              onClick={() => toggleSection('notes')}
-            >
-              {expandedSections.notes ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              Notes
-            </button>
-            {expandedSections.notes && (
-              <>
+            <div className="space-y-2">
+              <button
+                type="button"
+                className="text-muted-foreground hover:text-foreground flex cursor-pointer items-center gap-2 text-sm font-medium md:text-base"
+                id="notes-toggle"
+                aria-expanded={expandedSections.notes}
+                aria-controls="notes-section"
+                onClick={() => toggleSection('notes')}
+              >
+                {expandedSections.notes ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                Notes
+              </button>
+              <div id="notes-section" hidden={!expandedSections.notes} className="space-y-2">
                 <Textarea
                   id="notes"
+                  aria-labelledby="notes-toggle"
+                  aria-describedby="notes-hint"
                   placeholder={documentConfig.notesPlaceholder}
                   value={notes}
                   onChange={(e) => onNotesChange(e.target.value)}
                   rows={3}
                   maxLength={500}
-                  className="text-sm md:text-base"
                 />
-                <div className="text-muted-foreground flex justify-between text-xs">
-                  <p className="md:text-sm">Anything you want in the event.</p>
-                  <p>{notes.length}/500</p>
+                <div className="text-muted-foreground flex justify-between gap-2 text-xs">
+                  <p id="notes-hint" className="md:text-sm">
+                    Anything you want in the event.
+                  </p>
+                  <p className="tabular-nums">{notes.length}/500</p>
                 </div>
-              </>
-            )}
+              </div>
+            </div>
           </div>
-        </div>
 
-        <DialogFooter className="flex-shrink-0 border-t pt-2">
-          <div className="flex w-full gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1">
-              Cancel
-            </Button>
-            <Button
-              onClick={onSave}
-              disabled={!expiryDate || (reminderProfile === 'custom' && selectedCustomDays.length === 0)}
-              className="flex-1"
-            >
-              {editingItem ? 'Update' : 'Save'}
-            </Button>
-          </div>
-        </DialogFooter>
+          <DialogFooter className="shrink-0 border-t pt-2">
+            <div className="flex w-full gap-2">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="flex-1">
+                Cancel
+              </Button>
+              <Button type="submit" className="flex-1">
+                {editingItem ? 'Update' : 'Save'}
+              </Button>
+            </div>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )

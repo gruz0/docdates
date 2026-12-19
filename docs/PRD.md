@@ -13,7 +13,7 @@ People in the UAE juggle many document expiry dates (visa, EID, passport, etc.).
 1. **No registration.** One-page app; free flow, no logins.
 2. **Document quick-pick UI.** Landing shows tappable **cards**: Passport, UAE Residence Visa, Emirates ID, Driving License, Tenancy (Ejari), Vehicle Registration, Vehicle Insurance, Medical Insurance, Credit/Debit Card, Trade License, Other Visa, Custom Document.
 3. **Per-card dialog** collects:
-   - **Expiration date** (required)
+   - **Expiration date** (required); the Credit/Debit Card takes MM/YY and saves the last day of that month
    - **Reminder profile**: Early & thorough / Standard / Light, or Custom days (definitions below)
    - **Short label** (optional, up to 50 characters, e.g. “Dad”, “Toyota”)
    - **Notes** (optional, up to 500 characters)
@@ -64,7 +64,8 @@ Hero: “Never miss a UAE document date.” Sub: “Track expiry dates for your 
 
 ## 7) Event Formatting (ICS)
 
-- **Title**: `Renew {Document Type} (due {YYYY-MM-DD})`
+- **Title**: `Renew {Document Type} (due {YYYY-MM-DD})`, or `Renew {Document Type} ({Label}) (due {YYYY-MM-DD})` when there is a label. The CSV `title` is the same.
+- Text the user typed is escaped as RFC 5545 requires, so notes can hold line breaks, commas and semicolons.
 - **Description**: User’s notes + short line: “Set by DocDates. Keep a copy of documents handy.” followed by the app URL.
 - **Start time**: Expiry date at **09:00** UAE time (Asia/Dubai timezone); the file includes a `VTIMEZONE` definition for Asia/Dubai.
 - **Alarms**: For each lead time in the selected profile, add `VALARM` with `ACTION:DISPLAY` relative to DTSTART.
@@ -100,7 +101,7 @@ UTF-8 CSV, one line per item, with headers:
 
 (We’re intentionally not collecting document numbers or uploads; privacy-friendly.)
 
-- **Share link**: items are encoded in the URL fragment (`#items=…`), which browsers never send to a server. On load the app imports them and removes them from the address bar.
+- **Share link**: items are encoded in the URL fragment (`#items=…`), which browsers never send to a server. On load the app imports them and removes them from the address bar. If that would replace different items already saved in the browser, it asks first.
 
 ---
 
@@ -116,7 +117,7 @@ UTF-8 CSV, one line per item, with headers:
 
 - **Home grid** of document cards with concise labels and icons.
 - **Add/Edit dialog**:
-  - Date picker (date-only)
+  - Date picker (date-only); an MM/YY field for the Credit/Debit Card
   - Reminder profile radios (Standard preselected), with day checkboxes for Custom
   - Collapsible label and notes fields
 
