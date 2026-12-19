@@ -6,6 +6,19 @@ import type { ReminderItem } from './types'
 // UAE timezone is always used for document renewals
 const UAE_TIMEZONE = 'Asia/Dubai'
 
+// A line break or a bare `,` `;` `\` would end or split an iCalendar text value (RFC 5545, 3.3.11)
+function escapeText(text: string) {
+  return text.replace(/[\\;,]/g, '\\$&').replace(/\r\n|\r|\n/g, '\\n')
+}
+
+const quoteCSV = (text: string) => `"${text.replace(/"/g, '""')}"`
+
+// The label tells two entries of one type apart, such as two passports
+function getTaskName(item: ReminderItem) {
+  const { label } = getDocumentConfig(item.documentType)
+  return item.label ? `Renew ${label} (${item.label})` : `Renew ${label}`
+}
+
 export function buildICS(items: ReminderItem[], now = new Date()) {
   let ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//DocDates//EN\r\nCALSCALE:GREGORIAN\r\n'
 
@@ -23,23 +36,23 @@ export function buildICS(items: ReminderItem[], now = new Date()) {
   const stamp = `${now.toISOString().replace(/[-:]/g, '').split('.')[0]}Z`
 
   for (const item of items) {
-    const config = getDocumentConfig(item.documentType)
+    const taskName = getTaskName(item)
     const dtstart = `${item.expiryDate.replace(/-/g, '')}T090000`
 
     ics += 'BEGIN:VEVENT\r\n'
     ics += `UID:${item.id}@docdates.app\r\n`
     ics += `DTSTAMP:${stamp}\r\n`
     ics += `DTSTART;TZID=${UAE_TIMEZONE}:${dtstart}\r\n`
-    ics += `SUMMARY:Renew ${config.label} (due ${item.expiryDate})\r\n`
+    ics += `SUMMARY:${escapeText(`${taskName} (due ${item.expiryDate})`)}\r\n`
 
-    let description = item.notes ? `${item.notes}\\n\\n` : ''
+    let description = item.notes ? `${item.notes}\n\n` : ''
     description += `Set by DocDates. Keep a copy of documents handy. ${PAGE_URL}`
-    ics += `DESCRIPTION:${description}\r\n`
+    ics += `DESCRIPTION:${escapeText(description)}\r\n`
 
     for (const days of getReminderDays(item)) {
       ics += 'BEGIN:VALARM\r\n'
       ics += 'ACTION:DISPLAY\r\n'
-      ics += `DESCRIPTION:Reminder: Renew ${config.label}\r\n`
+      ics += `DESCRIPTION:${escapeText(`Reminder: ${taskName}`)}\r\n`
       ics += `TRIGGER:${days === 0 ? 'PT0S' : `-P${days}D`}\r\n`
       ics += 'END:VALARM\r\n'
     }
@@ -55,12 +68,11 @@ export function buildCSV(items: ReminderItem[]) {
   let csv = 'title,document_type,expiry_date,notes,reminder_profile,timezone,alarm_days\r\n'
 
   for (const item of items) {
-    const config = getDocumentConfig(item.documentType)
-    const title = `Renew ${config.label} (due ${item.expiryDate})`
+    const title = `${getTaskName(item)} (due ${item.expiryDate})`
     const alarmDays = getReminderDays(item).join('|')
-    const notes = item.notes ? `"${item.notes.replace(/"/g, '""')}"` : ''
+    const notes = item.notes ? quoteCSV(item.notes) : ''
 
-    csv += `"${title}",${item.documentType},${item.expiryDate},${notes},${item.reminderProfile},${UAE_TIMEZONE},${alarmDays}\r\n`
+    csv += `${quoteCSV(title)},${item.documentType},${item.expiryDate},${notes},${item.reminderProfile},${UAE_TIMEZONE},${alarmDays}\r\n`
   }
 
   return csv

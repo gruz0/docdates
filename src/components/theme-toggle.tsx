@@ -1,7 +1,6 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
 import type { Theme } from '../theme'
 import { Button } from './ui/button'
-import { Label } from './ui/label'
 
 const options: { value: Theme; label: string; icon: typeof Sun }[] = [
   { value: 'system', label: 'System', icon: Monitor },
@@ -11,9 +10,11 @@ const options: { value: Theme; label: string; icon: typeof Sun }[] = [
 
 export function ThemeToggle({ theme, onChange }: { theme: Theme; onChange: (theme: Theme) => void }) {
   return (
-    <div className="space-y-3">
-      <Label className="text-sm font-medium md:text-base">Theme</Label>
-      <p className="text-muted-foreground text-sm">Choose how DocDates looks.</p>
+    <fieldset className="space-y-3" aria-describedby="theme-hint">
+      <legend className="float-left w-full text-sm leading-none font-medium md:text-base">Theme</legend>
+      <p id="theme-hint" className="text-muted-foreground clear-left text-sm">
+        Choose how DocDates looks.
+      </p>
       <div className="flex gap-2">
         {options.map(({ value, label, icon: Icon }) => (
           <Button
@@ -30,6 +31,6 @@ export function ThemeToggle({ theme, onChange }: { theme: Theme; onChange: (them
           </Button>
         ))}
       </div>
-    </div>
+    </fieldset>
   )
 }

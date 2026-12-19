@@ -1,3 +1,5 @@
+import { documentCards } from './documents'
+import { ReminderProfiles } from './reminders'
 import type { DocumentType, ReminderItem, ReminderProfile } from './types'
 
 interface MinimalItem {
@@ -48,17 +50,29 @@ export function serializeItems(items: ReminderItem[]): string {
   }
 }
 
+// A real calendar day as YYYY-MM-DD. The year may run long, as a date input lets one be typed that way.
+function isDate(text: string) {
+  const match = /^(\d{4,6})-(\d{2})-(\d{2})$/.exec(text)
+  if (!match) return false
+  const [, year, month, day] = match.map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+}
+
+// A link is outside input: a type, profile or date the app does not know would break the page or the exports
 function isValidMinimalItem(item: unknown): item is MinimalItem {
   if (!item || typeof item !== 'object') return false
 
   const record = item as Record<string, unknown>
   return (
-    typeof record.t === 'string' &&
+    documentCards.some((card) => card.type === record.t) &&
     typeof record.e === 'string' &&
+    isDate(record.e) &&
     typeof record.p === 'string' &&
+    Object.hasOwn(ReminderProfiles, record.p) &&
     (record.l === undefined || typeof record.l === 'string') &&
     (record.n === undefined || typeof record.n === 'string') &&
-    (record.c === undefined || (Array.isArray(record.c) && record.c.every((n) => typeof n === 'number')))
+    (record.c === undefined || (Array.isArray(record.c) && record.c.every((n) => Number.isInteger(n) && n >= 0)))
   )
 }
 
@@ -91,6 +105,11 @@ export function deserializeItems(serialized: string): ReminderItem[] {
   }
 }
 
+/** Whether two lists hold the same entries, ignoring ids, which change every time a link is read. */
+export function isSameItems(a: ReminderItem[], b: ReminderItem[]) {
+  return serializeItems(a) === serializeItems(b)
+}
+
 /**
  * Builds a link that carries the given items. They go in the URL fragment
  * (after `#`), which browsers never send to the server, so a shared link does
@@ -105,12 +124,17 @@ export function buildShareURL(items: ReminderItem[]): string {
   return url.toString()
 }
 
-/** Gets items from a shared link: the `#items=` fragment, or the `?items=` query parameter older links used. */
-export function getItemsFromURL(): ReminderItem[] {
+/**
+ * Gets items from a shared link: the `#items=` fragment, or the `?items=` query parameter older links used.
+ * Empty when the address carries no link, and null when it carries one that cannot be read.
+ */
+export function getItemsFromURL(): ReminderItem[] | null {
   const fromHash = new URLSearchParams(window.location.hash.slice(1)).get(ITEMS_PARAM)
   const fromQuery = new URLSearchParams(window.location.search).get(ITEMS_PARAM)
   const serialized = fromHash ?? fromQuery
-  return serialized ? deserializeItems(serialized) : []
+  if (!serialized) return []
+  const items = deserializeItems(serialized)
+  return items.length > 0 ? items : null
 }
 
 /** Removes shared items from the address bar, so they do not linger in the page address that analytics and later navigation see. */

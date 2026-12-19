@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { getDaysUntil, getNextReminderDate, getReminderDays } from './reminders'
+import {
+  formatDaysLeft,
+  formatReminderDay,
+  getDaysUntil,
+  getNextReminderDate,
+  getReminderDays,
+  parseCardExpiry,
+  toCardExpiry,
+} from './reminders'
 
 const noon = (date: string) => new Date(`${date}T12:00:00`)
 
@@ -48,5 +56,50 @@ describe('getNextReminderDate', () => {
 
   it('returns null once every reminder has passed', () => {
     expect(getNextReminderDate('2027-03-01', 'balanced', undefined, noon('2027-03-02'))).toBeNull()
+  })
+})
+
+describe('formatDaysLeft', () => {
+  it('handles the day itself and the singular', () => {
+    expect(formatDaysLeft(0)).toBe('Expires today')
+    expect(formatDaysLeft(1)).toBe('1 day left')
+    expect(formatDaysLeft(2)).toBe('2 days left')
+  })
+})
+
+describe('formatReminderDay', () => {
+  it('handles the day itself and the singular', () => {
+    expect(formatReminderDay(0)).toBe('On the day')
+    expect(formatReminderDay(1)).toBe('1 day before')
+    expect(formatReminderDay(90)).toBe('90 days before')
+  })
+})
+
+describe('parseCardExpiry', () => {
+  it('gives the last day of the month, leap years included', () => {
+    expect(parseCardExpiry('09/27')).toBe('2027-09-30')
+    expect(parseCardExpiry('12/27')).toBe('2027-12-31')
+    expect(parseCardExpiry('02/28')).toBe('2028-02-29')
+    expect(parseCardExpiry('02/27')).toBe('2027-02-28')
+  })
+
+  it('accepts a single-digit month, a full year, spaces and a missing slash', () => {
+    for (const text of ['9/27', '09/2027', ' 09 / 27 ', '0927', '092027']) {
+      expect(parseCardExpiry(text)).toBe('2027-09-30')
+    }
+  })
+
+  it('rejects incomplete or impossible values', () => {
+    for (const text of ['', '09', '09/', '09/2', '09/202', '13/27', '00/27', '927', '09/1999']) {
+      expect(parseCardExpiry(text)).toBeNull()
+    }
+  })
+})
+
+describe('toCardExpiry', () => {
+  it('shows a saved date as MM/YY', () => {
+    expect(toCardExpiry('2027-09-15')).toBe('09/27')
+    expect(toCardExpiry('')).toBe('')
+    expect(toCardExpiry('soon')).toBe('')
   })
 })

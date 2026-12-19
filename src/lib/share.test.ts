@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { deserializeItems, serializeItems } from './share'
+import { deserializeItems, isSameItems, serializeItems } from './share'
 import type { ReminderItem } from './types'
 
 const items: ReminderItem[] = [
@@ -41,5 +41,43 @@ describe('share link items', () => {
     expect(deserializeItems('not base64!')).toEqual([])
     expect(deserializeItems(btoa('{"t":"passport"}'))).toEqual([])
     expect(deserializeItems(btoa(JSON.stringify([{ t: 'passport', e: 5, p: 'balanced' }])))).toEqual([])
+  })
+})
+
+describe('isSameItems', () => {
+  it('ignores the new ids a link gives its entries', () => {
+    expect(isSameItems(items, deserializeItems(serializeItems(items)))).toBe(true)
+  })
+
+  it('sees a changed, missing or extra entry', () => {
+    expect(isSameItems(items, [{ ...items[0], expiryDate: '2029-01-01' }, items[1]])).toBe(false)
+    expect(isSameItems(items, items.slice(1))).toBe(false)
+    expect(isSameItems([], items)).toBe(false)
+  })
+})
+
+describe('values the app cannot show', () => {
+  const valid = { t: 'passport', e: '2028-06-15', p: 'custom', c: [30, 0] }
+  const read = (change: object) => deserializeItems(btoa(JSON.stringify([{ ...valid, ...change }])))
+
+  it('reads the item they are variations of, and one with no custom days', () => {
+    expect(read({})).toHaveLength(1)
+    expect(read({ c: [] })).toHaveLength(1)
+  })
+
+  it.each([
+    { t: 'nope' },
+    { p: 'nope' },
+    { p: 'constructor' },
+    { e: 'soon' },
+    { e: '2028-02-30' },
+    { e: '2028-13-01' },
+    { e: '2028-06-15\r\nEND:VEVENT' },
+    { c: [-5] },
+    { c: [1.5] },
+  ])('rejects %o', (change) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(read(change)).toEqual([])
   })
 })

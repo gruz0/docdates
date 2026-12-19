@@ -45,7 +45,7 @@ describe('buildICS', () => {
   })
 
   it('puts notes ahead of the DocDates line in the description', () => {
-    expect(ics).toContain('DESCRIPTION:Renew at ICP, "express" lane\\n\\nSet by DocDates.')
+    expect(ics).toContain('DESCRIPTION:Renew at ICP\\, "express" lane\\n\\nSet by DocDates.')
   })
 })
 
@@ -65,5 +65,35 @@ describe('buildCSV', () => {
 
   it('leaves the notes column empty when there are none', () => {
     expect(lines[2]).toBe('"Renew Passport (due 2028-06-15)",passport,2028-06-15,,custom,Asia/Dubai,30|0')
+  })
+})
+
+describe('user text in exports', () => {
+  const item: ReminderItem = {
+    id: 'id-3',
+    documentType: 'passport',
+    expiryDate: '2028-06-15',
+    label: 'Dad; "work", old',
+    notes: 'Line one\r\nEND:VEVENT\nC:\\scans, page 2; signed\rLast',
+    reminderProfile: 'lastMinute',
+  }
+  const ics = buildICS([item], now)
+
+  it('escapes line breaks, commas, semicolons and backslashes in the calendar file', () => {
+    expect(ics).toContain(
+      'DESCRIPTION:Line one\\nEND:VEVENT\\nC:\\\\scans\\, page 2\\; signed\\nLast\\n\\nSet by DocDates.',
+    )
+    expect(ics.split('\r\n').filter((line) => line === 'END:VEVENT')).toHaveLength(1)
+    // No bare CR or LF is left once the real line endings are taken out
+    expect(ics.replaceAll('\r\n', '')).not.toMatch(/[\r\n]/)
+  })
+
+  it('puts the label in the event title and the alerts', () => {
+    expect(ics).toContain('SUMMARY:Renew Passport (Dad\\; "work"\\, old) (due 2028-06-15)')
+    expect(ics).toContain('DESCRIPTION:Reminder: Renew Passport (Dad\\; "work"\\, old)')
+  })
+
+  it('puts the label in the spreadsheet title, with quotes doubled', () => {
+    expect(buildCSV([item])).toContain('"Renew Passport (Dad; ""work"", old) (due 2028-06-15)",passport,')
   })
 })
