@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.2](https://github.com/gruz0/docdates/compare/v1.2.1...v1.2.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* repair exports, shared links, reminder entry and accessibility ([#9](https://github.com/gruz0/docdates/issues/9)) ([aac6f36](https://github.com/gruz0/docdates/commit/aac6f366e0c80df680afccd41bbb8be2c039e802))
+
 ## [1.2.1](https://github.com/gruz0/docdates/compare/v1.2.0...v1.2.1) (2026-12-19)
 
 
