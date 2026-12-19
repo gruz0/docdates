@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/gruz0/docdates/compare/v1.2.0...v1.2.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* add the Google Search Console verification file ([#7](https://github.com/gruz0/docdates/issues/7)) ([e9f7d89](https://github.com/gruz0/docdates/commit/e9f7d897b368880ad26003cf81328ba935639eaf))
+
 ## [1.2.0](https://github.com/gruz0/docdates/compare/v1.1.0...v1.2.0) (2026-12-15)
 
 
